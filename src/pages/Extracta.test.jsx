@@ -37,7 +37,8 @@ describe('Extracta', () => {
       id: 'batch-1', status: 'completed', documents: [
         { id: 'doc-1', filename: 'loja1.pdf', status: 'needs_review', result: {
           page_count: 2, timings: { total: 5 }, warnings: [], errors: [], orders: [{
-            order_number: '42', edi_order_number: '142', items: [], warnings: [],
+            order_number: '42', edi_order_number: '142', items: [{ line_id: 'p2-l1', page_number: 2,
+              warnings: [], evidence: {}, description: 'Caneta' }], warnings: [],
             product_total: '100.00', order_total: '115.00', calculated_product_total: '100.00',
           }],
         } },
@@ -54,9 +55,22 @@ describe('Extracta', () => {
     expect(api.post.mock.calls[0][1].getAll('arquivos')).toHaveLength(2)
     expect(await screen.findByText('PDF inválido')).toBeInTheDocument()
     expect(screen.getByText('Pedido 42 · EDI 142')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Corrigir documento' }))
+    fireEvent.change(screen.getByLabelText('Descrição'), { target: { value: 'Caneta revisada' } })
+    fireEvent.change(screen.getByLabelText('Documento em conferência'), { target: { value: 'doc-2' } })
+    fireEvent.change(screen.getByLabelText('Documento em conferência'), { target: { value: '' } })
+    expect(screen.getByLabelText('Descrição')).toHaveValue('Caneta revisada')
     expect(screen.getByText('R$ 115,00')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Abrir PDF' })).toHaveAttribute(
       'href', 'http://localhost:8080/api/extracta/lotes/batch-1/documentos/doc-1/arquivo',
     )
+    expect(screen.getByRole('link', { name: 'Página 2' })).toHaveAttribute(
+      'href', 'http://localhost:8080/api/extracta/lotes/batch-1/documentos/doc-1/arquivo#page=2',
+    )
+    fireEvent.change(screen.getByLabelText('Documento em conferência'), { target: { value: 'doc-2' } })
+    expect(screen.getByText('Pedido 42 · EDI 142')).not.toBeVisible()
+    expect(screen.getByText('Exibindo 1 de 2 documento(s)')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Documento em conferência'), { target: { value: '' } })
+    expect(screen.getByText('Pedido 42 · EDI 142')).toBeInTheDocument()
   })
 })

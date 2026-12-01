@@ -190,6 +190,10 @@ h1, h2, h3, p { margin: 0; }
 .extracta-warning { padding: 10px 14px; margin-top: 8px; background: #fff7ed; color: #9a3412; border-radius: 8px; }
 .extracta-ack { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; }
 .extracta-audit { margin-top: 20px; overflow-wrap: anywhere; }
+.extracta-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 20px; }
+.extracta-filters .field { flex: 1 1 220px; }
+.extracta-filters select { width: 100%; min-height: 40px; padding: 8px 10px; background: #fff; color: var(--slate-900); border: 1px solid var(--slate-300); border-radius: 8px; }
+.extracta-filter-hint { padding: 0 20px 16px; color: var(--slate-600); font-size: .8rem; }
 .extracta-audit article { padding: 12px 0; border-top: 1px solid var(--slate-200); }
 
 .order-groups { padding: 18px; display: flex; flex-direction: column; gap: 18px; }

@@ -1,5 +1,7 @@
 # Extracta
 
+No histórico é possível buscar pelo arquivo, número do pedido ou Pedido EDI e combinar a busca com a situação do documento. Dentro do lote, use `Documento em conferência` para selecionar o arquivo que deseja revisar. Os links de página dos itens abrem a referência no PDF original.
+
 Falhas e interrupções podem ser reprocessadas pelo botão `Reprocessar este documento`, preservando o mesmo registro. Quando a recuperação NVIDIA estiver explicitamente habilitada no backend, sugestões aparecem com a página e o texto de origem. A opção `Usar sugestão na edição` preenche apenas o rascunho; salvar e aprovar continuam sendo ações separadas.
 
 A opção `Processar lote`, em `http://localhost:5173/extracta`, permite selecionar vários PDFs e acompanhar o resultado individual de cada documento. Os dados mostram a página de origem, código e embalagem originais, pendências e os totais dos produtos e do pedido separadamente.

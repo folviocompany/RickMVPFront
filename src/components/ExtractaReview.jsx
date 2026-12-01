@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import api, { getErrorMessage } from '../services/api'
 
 const headers = [
@@ -22,7 +22,7 @@ const itemFields = [
 ]
 const numbers = new Set(['payment_days', 'product_total', 'order_total', 'quantity', 'unit_price', 'weight_kg'])
 
-export default function ExtractaReview({ document: doc, batchId, onUpdated, onExport }) {
+export default function ExtractaReview({ document: doc, batchId, onUpdated, onExport, onEditingChange }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(() => structuredClone(doc.result.orders))
   const [reviewer, setReviewer] = useState(() => sessionStorage.getItem('extracta.reviewer') || '')
@@ -32,6 +32,10 @@ export default function ExtractaReview({ document: doc, batchId, onUpdated, onEx
   const [error, setError] = useState('')
   const base = `/api/extracta/lotes/${batchId}/documentos/${doc.id}`
   const approved = ['validated', 'exported'].includes(doc.status)
+  useEffect(() => {
+    onEditingChange?.(doc.id, editing)
+    return () => onEditingChange?.(doc.id, false)
+  }, [doc.id, editing, onEditingChange])
 
   const update = (index, field, value, lineIndex) => setDraft((current) => current.map((order, i) => {
     if (i !== index) return order

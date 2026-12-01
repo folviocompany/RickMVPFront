@@ -8,12 +8,16 @@ const api = axios.create({
 })
 
 const aguardar = (ms, signal) => new Promise((resolve, reject) => {
-  const timeout = window.setTimeout(resolve, ms)
-  if (!signal) return
-  signal.addEventListener('abort', () => {
+  const cancel = () => {
     window.clearTimeout(timeout)
     reject(new DOMException('Operação cancelada', 'AbortError'))
-  }, { once: true })
+  }
+  const timeout = window.setTimeout(() => {
+    signal?.removeEventListener('abort', cancel)
+    resolve()
+  }, ms)
+  if (signal?.aborted) { cancel(); return }
+  signal?.addEventListener('abort', cancel, { once: true })
 })
 
 export function getErrorMessage(error) {
@@ -108,7 +112,7 @@ export async function processarPdf(arquivo, onProgresso, signal) {
 }
 
 export async function exportarExcel(id) {
-  const response = await api.get(`/api/pedidos/${id}/exportar`, {
+  const response = await api.post(`/api/pedidos/${id}/exportar`, null, {
     responseType: 'blob',
     timeout: 60000,
   })

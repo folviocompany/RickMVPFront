@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ExtractaReview from '../components/ExtractaReview'
 import api, { API_URL, getErrorMessage } from '../services/api'
@@ -17,9 +17,17 @@ export default function Extracta() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pollGeneration, setPollGeneration] = useState(0)
+  const [documentFilter, setDocumentFilter] = useState({ batchId: '', id: '' })
+  const [editingDocuments, setEditingDocuments] = useState({})
+  const onEditingChange = useCallback((id, editing) => {
+    setEditingDocuments((current) => current[id] === editing ? current : { ...current, [id]: editing })
+  }, [])
   const controllerRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const batchId = searchParams.get('lote') || sessionStorage.getItem('extracta.batchId')
+  const selectedId = documentFilter.batchId === batch?.id ? documentFilter.id : ''
+  const visibleDocuments = (batch?.documents || []).filter((doc) => !selectedId || doc.id === selectedId)
+  const hasOpenEditor = batch?.documents.some((doc) => editingDocuments[doc.id])
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
@@ -133,11 +141,19 @@ export default function Extracta() {
       </section>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {batch && <div className="button-row">
-        <button className="button button-primary" type="button" disabled={busy || !batch.documents.length || batch.documents.some((doc) => !['validated', 'exported'].includes(doc.status))} onClick={() => exportExcel()}>Exportar lote conferido</button>
+        <button className="button button-primary" type="button" disabled={busy || hasOpenEditor || !batch.documents.length || batch.documents.some((doc) => !['validated', 'exported'].includes(doc.status))} onClick={() => exportExcel()}>Exportar lote conferido</button>
+        {hasOpenEditor && <span>Salve ou cancele as edições antes de exportar o lote.</span>}
         <span>Planilha provisória, sem template Salesforce validado.</span>
       </div>}
+      {batch && <section className="content-card extracta-filters">
+        <label className="field"><span>Documento em conferência</span><select value={selectedId} onChange={(event) => setDocumentFilter({ batchId: batch.id, id: event.target.value })}>
+          <option value="">Todos os documentos deste lote</option>
+          {batch.documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.filename} · {labels[doc.status] || doc.status}</option>)}
+        </select></label>
+        <span role="status">Exibindo {visibleDocuments.length} de {batch.documents.length} documento(s)</span>
+      </section>}
       {batch?.documents.map((doc) => (
-        <section className="content-card" key={doc.id}>
+        <section className="content-card" key={doc.id} hidden={!!selectedId && doc.id !== selectedId}>
           <div className="section-heading">
             <div><span className="eyebrow">{labels[doc.status] || doc.status}</span><h2>{doc.filename}</h2></div>
             {doc.result && <div>
@@ -165,7 +181,7 @@ export default function Extracta() {
                   <thead><tr><th>Página</th><th>Código original</th><th>Descrição</th><th>Embalagem</th><th>Qtd.</th><th>Unitário</th><th>IPI original</th><th>Evidência</th></tr></thead>
                   <tbody>{order.items.map((item) => (
                     <tr key={item.line_id}>
-                      <td>{item.page_number}</td><td className="mono">{item.product_code_raw || 'Não identificado'}</td>
+                      <td><a target="_blank" rel="noreferrer" href={`${API_URL}/api/extracta/lotes/${batch.id}/documentos/${doc.id}/arquivo#page=${item.page_number}`}>Página {item.page_number}</a></td><td className="mono">{item.product_code_raw || 'Não identificado'}</td>
                       <td>{item.description}{item.warnings.map((warning) => <small key={warning}>{warning}</small>)}</td>
                       <td>{item.packaging_raw || 'Não identificada'}</td><td>{item.quantity ?? 'Ausente'}</td>
                       <td>{money(item.unit_price)}</td><td>{item.ipi_raw ?? 'Ausente'}</td>
@@ -177,7 +193,7 @@ export default function Extracta() {
               <details><summary>Avisos da extração original</summary>{order.warnings.map((warning, i) => <p className="extracta-warning" key={i}>{warning}</p>)}</details>
             </article>
           ))}
-          {doc.result && !['failed', 'interrupted'].includes(doc.status) && batch.status === 'completed' && <ExtractaReview key={`${doc.id}-${doc.revision || 0}`} document={doc} batchId={batch.id} onUpdated={setBatch} onExport={() => exportExcel(doc.id)} />}
+          {doc.result && !['failed', 'interrupted'].includes(doc.status) && batch.status === 'completed' && <ExtractaReview key={`${doc.id}-${doc.revision || 0}`} document={doc} batchId={batch.id} onUpdated={setBatch} onExport={() => exportExcel(doc.id)} onEditingChange={onEditingChange} />}
         </section>
       ))}
     </div>

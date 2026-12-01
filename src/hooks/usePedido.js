@@ -34,7 +34,13 @@ export function usePedido() {
   useEffect(() => {
     const controller = new AbortController()
     listarPedidos(controller.signal)
-      .then(setPedidos)
+      .then((historico) => {
+        if (controller.signal.aborted) return
+        setPedidos((atuais) => {
+          const ids = new Set(atuais.map((pedido) => pedido.id))
+          return [...atuais, ...historico.filter((pedido) => !ids.has(pedido.id))]
+        })
+      })
       .catch((error) => {
         if (!controller.signal.aborted) {
           setNotificacao({ type: 'error', message: `Histórico indisponível: ${getErrorMessage(error)}` })
