@@ -61,4 +61,16 @@ describe('ExtractaReview', () => {
     expect(suggested.result.orders[0].items[0].unit_price).toBe('5.00')
     expect(api.patch).not.toHaveBeenCalled()
   })
+
+  it('oferece Excel e CSV após a aprovação', () => {
+    const approved = { ...structuredClone(doc), status: 'validated' }
+    const onExportExcel = vi.fn()
+    const onExportCsv = vi.fn()
+    render(<ExtractaReview document={approved} batchId="batch-1" onUpdated={vi.fn()}
+      onExportExcel={onExportExcel} onExportCsv={onExportCsv} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar este documento em Excel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar este documento em CSV' }))
+    expect(onExportExcel).toHaveBeenCalledOnce()
+    expect(onExportCsv).toHaveBeenCalledOnce()
+  })
 })

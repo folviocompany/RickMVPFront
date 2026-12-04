@@ -3,6 +3,7 @@ import AppShell from './components/AppShell'
 import { usePedido } from './hooks/usePedido'
 import Dashboard from './pages/Dashboard'
 import Extracta from './pages/Extracta'
+import Historico from './pages/Historico'
 import PedidosSessao from './pages/PedidosSessao'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ProcessarPedido from './pages/ProcessarPedido'
@@ -28,7 +29,7 @@ export default function App() {
             />
           )}
         />
-        <Route path="historico" element={<PedidosSessao mode="historico" />} />
+        <Route path="historico" element={<Historico />} />
         <Route
           path="configuracoes"
           element={(

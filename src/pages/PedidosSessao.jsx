@@ -2,7 +2,6 @@ import { FileSearch } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
-import ExtractaHistory from '../components/ExtractaHistory'
 import { calcularTotalPedido, calcularTotalPedidos, formatarMoeda } from '../utils/money'
 
 export default function PedidosSessao({ mode }) {
@@ -13,7 +12,7 @@ export default function PedidosSessao({ mode }) {
     : pedidos), [mode, pedidos])
   const title = mode === 'revisoes'
     ? 'Pedidos que exigem revisão'
-    : mode === 'historico' ? 'Histórico de pedidos' : 'Pedidos processados'
+    : 'Pedidos processados'
   const grupos = useMemo(() => Array.from(lista.reduce((map, pedido) => {
     const key = pedido.processamentoId || pedido.id
     const grupo = map.get(key) || { id: key, arquivoNome: pedido.arquivoNome, pedidos: [] }
@@ -29,7 +28,6 @@ export default function PedidosSessao({ mode }) {
 
   return (
     <div className="page-stack">
-    {mode === 'historico' && <ExtractaHistory />}
     <section className="content-card">
       <div className="section-heading">
         <div>

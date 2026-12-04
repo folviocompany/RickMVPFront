@@ -22,7 +22,7 @@ const itemFields = [
 ]
 const numbers = new Set(['payment_days', 'product_total', 'order_total', 'quantity', 'unit_price', 'weight_kg'])
 
-export default function ExtractaReview({ document: doc, batchId, onUpdated, onExport, onEditingChange }) {
+export default function ExtractaReview({ document: doc, batchId, onUpdated, onExportExcel, onExportCsv, onEditingChange }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(() => structuredClone(doc.result.orders))
   const [reviewer, setReviewer] = useState(() => sessionStorage.getItem('extracta.reviewer') || '')
@@ -128,7 +128,8 @@ export default function ExtractaReview({ document: doc, batchId, onUpdated, onEx
         {editing
           ? <button type="button" className="button button-primary" disabled={busy || reviewer.trim().length < 2} onClick={() => request('save')}>{busy ? 'Salvando...' : 'Salvar correções'}</button>
           : <button type="button" className="button button-primary" disabled={busy || approved || reviewer.trim().length < 2 || !!doc.review_blockers?.length || (!!doc.review_issues?.length && (!acknowledged || !note.trim()))} onClick={() => request('approve')}>{approved ? 'Documento aprovado' : 'Aprovar conferência'}</button>}
-        <button type="button" className="button button-secondary" disabled={busy || editing || !approved} onClick={onExport}>Exportar este documento</button>
+        <button type="button" className="button button-secondary" disabled={busy || editing || !approved} onClick={onExportExcel}>Exportar este documento em Excel</button>
+        <button type="button" className="button button-secondary" disabled={busy || editing || !approved} onClick={onExportCsv}>Exportar este documento em CSV</button>
       </div>
       {!!doc.audit?.length && <details className="extracta-audit"><summary>Histórico de conferência ({doc.audit.length})</summary>
         {doc.audit.map((event) => <article key={event.revision}>

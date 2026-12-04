@@ -192,7 +192,10 @@ h1, h2, h3, p { margin: 0; }
 .extracta-audit { margin-top: 20px; overflow-wrap: anywhere; }
 .extracta-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 20px; }
 .extracta-filters .field { flex: 1 1 220px; }
+.extracta-filters .history-date { flex: 0 1 170px; }
 .extracta-filters select { width: 100%; min-height: 40px; padding: 8px 10px; background: #fff; color: var(--slate-900); border: 1px solid var(--slate-300); border-radius: 8px; }
+.history-table td strong, .history-table td small { display: block; }
+.history-table td small { margin-top: 3px; color: var(--slate-500); white-space: nowrap; }
 .extracta-filter-hint { padding: 0 20px 16px; color: var(--slate-600); font-size: .8rem; }
 .extracta-audit article { padding: 12px 0; border-top: 1px solid var(--slate-200); }
 

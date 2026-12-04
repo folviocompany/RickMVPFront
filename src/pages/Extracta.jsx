@@ -17,7 +17,6 @@ export default function Extracta() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pollGeneration, setPollGeneration] = useState(0)
-  const [documentFilter, setDocumentFilter] = useState({ batchId: '', id: '' })
   const [editingDocuments, setEditingDocuments] = useState({})
   const onEditingChange = useCallback((id, editing) => {
     setEditingDocuments((current) => current[id] === editing ? current : { ...current, [id]: editing })
@@ -25,7 +24,8 @@ export default function Extracta() {
   const controllerRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const batchId = searchParams.get('lote') || sessionStorage.getItem('extracta.batchId')
-  const selectedId = documentFilter.batchId === batch?.id ? documentFilter.id : ''
+  const requestedDocumentId = searchParams.get('documento') || ''
+  const selectedId = batch?.documents.some((doc) => doc.id === requestedDocumentId) ? requestedDocumentId : ''
   const visibleDocuments = (batch?.documents || []).filter((doc) => !selectedId || doc.id === selectedId)
   const hasOpenEditor = batch?.documents.some((doc) => editingDocuments[doc.id])
 
@@ -82,22 +82,23 @@ export default function Extracta() {
     }
   }
 
-  const exportExcel = async (docId) => {
+  const exportFile = async (format, docId) => {
     setError('')
     try {
-      const path = `/api/extracta/lotes/${batch.id}${docId ? `/documentos/${docId}` : ''}/exportar`
+      const suffix = format === 'csv' ? '/csv' : ''
+      const path = `/api/extracta/lotes/${batch.id}${docId ? `/documentos/${docId}` : ''}/exportar${suffix}`
       const { data } = await api.post(path, null, { responseType: 'blob', timeout: 60000 })
       const url = URL.createObjectURL(data)
       const link = document.createElement('a')
       link.href = url
-      link.download = `extracta_${docId || batch.id}.xlsx`
+      link.download = `extracta_${docId || batch.id}.${format}`
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       const response = await api.get(`/api/extracta/lotes/${batch.id}`)
       setBatch(response.data)
     } catch (err) {
       if (err.response?.data instanceof Blob) {
-        try { setError(JSON.parse(await err.response.data.text()).detail) } catch { setError('Não foi possível exportar o documento.') }
+        try { setError(JSON.parse(await err.response.data.text()).detail) } catch { setError(`Não foi possível exportar o arquivo ${format.toUpperCase()}.`) }
       } else setError(getErrorMessage(err))
     }
   }
@@ -141,12 +142,13 @@ export default function Extracta() {
       </section>
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {batch && <div className="button-row">
-        <button className="button button-primary" type="button" disabled={busy || hasOpenEditor || !batch.documents.length || batch.documents.some((doc) => !['validated', 'exported'].includes(doc.status))} onClick={() => exportExcel()}>Exportar lote conferido</button>
+        <button className="button button-primary" type="button" disabled={busy || hasOpenEditor || !batch.documents.length || batch.documents.some((doc) => !['validated', 'exported'].includes(doc.status))} onClick={() => exportFile('xlsx')}>Exportar lote em Excel</button>
+        <button className="button button-secondary" type="button" disabled={busy || hasOpenEditor || !batch.documents.length || batch.documents.some((doc) => !['validated', 'exported'].includes(doc.status))} onClick={() => exportFile('csv')}>Exportar lote em CSV</button>
         {hasOpenEditor && <span>Salve ou cancele as edições antes de exportar o lote.</span>}
         <span>Planilha provisória, sem template Salesforce validado.</span>
       </div>}
       {batch && <section className="content-card extracta-filters">
-        <label className="field"><span>Documento em conferência</span><select value={selectedId} onChange={(event) => setDocumentFilter({ batchId: batch.id, id: event.target.value })}>
+        <label className="field"><span>Documento em conferência</span><select value={selectedId} onChange={(event) => setSearchParams({ lote: batch.id, ...(event.target.value ? { documento: event.target.value } : {}) })}>
           <option value="">Todos os documentos deste lote</option>
           {batch.documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.filename} · {labels[doc.status] || doc.status}</option>)}
         </select></label>
@@ -193,7 +195,7 @@ export default function Extracta() {
               <details><summary>Avisos da extração original</summary>{order.warnings.map((warning, i) => <p className="extracta-warning" key={i}>{warning}</p>)}</details>
             </article>
           ))}
-          {doc.result && !['failed', 'interrupted'].includes(doc.status) && batch.status === 'completed' && <ExtractaReview key={`${doc.id}-${doc.revision || 0}`} document={doc} batchId={batch.id} onUpdated={setBatch} onExport={() => exportExcel(doc.id)} onEditingChange={onEditingChange} />}
+          {doc.result && !['failed', 'interrupted'].includes(doc.status) && batch.status === 'completed' && <ExtractaReview key={`${doc.id}-${doc.revision || 0}`} document={doc} batchId={batch.id} onUpdated={setBatch} onExportExcel={() => exportFile('xlsx', doc.id)} onExportCsv={() => exportFile('csv', doc.id)} onEditingChange={onEditingChange} />}
         </section>
       ))}
     </div>

@@ -1,12 +1,12 @@
 # Extracta
 
-No histórico é possível buscar pelo arquivo, número do pedido ou Pedido EDI e combinar a busca com a situação do documento. Dentro do lote, use `Documento em conferência` para selecionar o arquivo que deseja revisar. Os links de página dos itens abrem a referência no PDF original.
+No histórico cada linha representa um PDF processado. É possível buscar pelo arquivo, número do pedido ou Pedido EDI e combinar a busca com situação e período. O botão de abertura leva diretamente ao documento escolhido. Dentro do lote, use `Documento em conferência` para alternar entre os arquivos. Os links de página dos itens abrem a referência no PDF original.
 
 Falhas e interrupções podem ser reprocessadas pelo botão `Reprocessar este documento`, preservando o mesmo registro. Quando a recuperação NVIDIA estiver explicitamente habilitada no backend, sugestões aparecem com a página e o texto de origem. A opção `Usar sugestão na edição` preenche apenas o rascunho; salvar e aprovar continuam sendo ações separadas.
 
 A opção `Processar lote`, em `http://localhost:5173/extracta`, permite selecionar vários PDFs e acompanhar o resultado individual de cada documento. Os dados mostram a página de origem, código e embalagem originais, pendências e os totais dos produtos e do pedido separadamente.
 
-O novo agente trabalha com OCR local e exige o Tesseract instalado no backend. Seus lotes ficam no PostgreSQL e podem ser reabertos na opção `Histórico`. A conferência permite corrigir os dados, registrar responsável e justificativa, aprovar e exportar um documento ou todo o lote.
+O novo agente trabalha com OCR local e exige o Tesseract instalado no backend. Seus lotes ficam no PostgreSQL e podem ser reabertos na opção `Histórico`. A conferência permite corrigir os dados, registrar responsável e justificativa, aprovar e exportar um documento ou todo o lote. A exportação pode gerar o Excel completo ou um CSV simplificado com Código e Quantidade.
 
 Editar um documento aprovado exige nova aprovação. As evidências e os valores extraídos continuam preservados. O Excel tem abas de pedidos, itens, pendências, auditoria e evidências. Seu formato é provisório e ainda não foi validado para importação no Salesforce.
 
@@ -67,7 +67,7 @@ O backend deve estar em execução na porta `8080` para que o processamento e o 
 8. Edição dos dados gerais e dos itens
 9. Recálculo automático dos valores durante a edição
 10. Aprovação dos pedidos conferidos
-11. Exportação em Excel
+11. Exportação em Excel e CSV
 12. Layout adaptado para computadores, notebooks, tablets e celulares
 
 ## Fluxo de utilização
@@ -79,7 +79,7 @@ O backend deve estar em execução na porta `8080` para que o processamento e o 
 5. Use a opção `Editar dados` quando alguma informação precisar de correção.
 6. Salve as alterações antes de aprovar ou exportar.
 7. Aprove o pedido depois da conferência.
-8. Exporte a planilha Excel.
+8. Exporte o resultado em Excel ou CSV.
 
 O histórico organiza os registros pelo nome do arquivo. Quando um PDF possui mais de um pedido, as setas de navegação percorrem apenas os pedidos encontrados naquele documento.
 
